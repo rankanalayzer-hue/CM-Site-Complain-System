@@ -1,0 +1,13 @@
+# Never ship local data, secrets or build output into the image.
+.env
+.env.*
+!.env.example
+node_modules
+.next
+prisma/*.db
+prisma/*.db-journal
+prisma/backups
+coverage
+*.log
+.claude
+deploy/rehearsal/.secrets

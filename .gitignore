@@ -1,0 +1,22 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env
+prisma/*.db
+prisma/*.db-journal
+coverage/
+prisma/backups/
+prisma/e2e.db*
+prisma/e2e-push.db*
+deploy/rehearsal/.secrets/
+storage/
+.secrets/
+
+# local scratch databases and env files
+*.db
+*.db-journal
+.env.*
+!.env.example
+.claude/settings.local.json

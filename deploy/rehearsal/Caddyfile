@@ -1,0 +1,9 @@
+# Local HTTPS in front of the app, like a hosting provider's TLS proxy.
+# Uses Caddy's internal CA (browsers will warn; the rehearsal checks use curl -k).
+{
+	auto_https disable_redirects
+}
+https://localhost:8443 {
+	tls internal
+	reverse_proxy web:3000
+}

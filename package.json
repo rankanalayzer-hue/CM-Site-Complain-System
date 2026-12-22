@@ -1,0 +1,51 @@
+{
+  "name": "site-complaint-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Internal Site Complaint Management System (Phase 1)",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "prisma generate && next build",
+    "start": "next start -p 3100",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify:e2e": "node scripts/e2e-server.mjs",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
+    "setup": "prisma migrate deploy && prisma db seed",
+    "e2e:server": "node scripts/e2e-server.mjs --keep",
+    "worker": "tsx scripts/push-worker.ts",
+    "verify:push": "node scripts/verify-push-e2e.mjs",
+    "create-admin": "tsx scripts/create-admin.ts",
+    "db:export": "node scripts/export-sqlite.mjs",
+    "db:import": "tsx scripts/import-bundle.ts",
+    "db:pg-schema": "node scripts/make-postgres-schema.mjs",
+    "rehearsal": "node scripts/rehearsal.mjs"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
+    "prisma": "^6.19.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
+  }
+}

@@ -1,0 +1,20 @@
+-- CreateEnum
+CREATE TYPE "ChatMessageKind" AS ENUM ('TEXT', 'IMAGE', 'FILE', 'VOICE', 'LOCATION', 'LIVE_LOCATION');
+
+-- AlterTable
+ALTER TABLE "ChatThread" ADD COLUMN "groupKey" TEXT;
+ALTER TABLE "ChatMessage" ADD COLUMN "kind" "ChatMessageKind" NOT NULL DEFAULT 'TEXT',
+ADD COLUMN "forwarded" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "fileKey" TEXT,
+ADD COLUMN "fileName" TEXT,
+ADD COLUMN "fileType" TEXT,
+ADD COLUMN "fileSize" INTEGER,
+ADD COLUMN "durationSec" INTEGER,
+ADD COLUMN "lat" DOUBLE PRECISION,
+ADD COLUMN "lng" DOUBLE PRECISION,
+ADD COLUMN "accuracy" DOUBLE PRECISION,
+ADD COLUMN "locationAt" TIMESTAMPTZ(3),
+ADD COLUMN "liveUntil" TIMESTAMPTZ(3);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ChatThread_groupKey_key" ON "ChatThread"("groupKey");
