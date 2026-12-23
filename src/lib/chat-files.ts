@@ -10,7 +10,16 @@ import { badRequest } from "./errors";
  */
 export const CHAT_MAX_FILE_BYTES = 16 * 1024 * 1024;
 
-const dir = () => path.resolve(process.env.CHAT_FILES_DIR ?? path.join(process.cwd(), "storage", "chat-files"));
+/**
+ * CHAT_FILES_DIR, else storage/chat-files. Hostinger runs each deploy from its own folder,
+ * <domain>/hbuilds/versions/<id>/nodejs, and deletes old ones: there, files go to <domain>/chat-files.
+ */
+export function chatFilesDir(cwd = process.cwd(), configured = process.env.CHAT_FILES_DIR): string {
+  if (configured) return path.resolve(configured);
+  const host = cwd.replace(/\\/g, "/").match(/^(.*\/domains\/[^/]+)\/hbuilds\//);
+  return host ? path.join(host[1]!, "chat-files") : path.resolve(cwd, "storage", "chat-files");
+}
+const dir = () => chatFilesDir();
 
 /** Safe to show inside the page (everything else is downloaded). */
 export const INLINE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];

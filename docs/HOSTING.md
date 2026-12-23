@@ -1,5 +1,7 @@
 # Hosting the Site Complaints app
 
+> **Hostinger web hosting (Business plan) with Supabase:** follow [HOSTINGER.md](HOSTINGER.md). This page describes the Docker setup.
+
 **Status:** prepared and rehearsed locally. Nothing has been deployed or purchased.
 
 The production setup has four parts:

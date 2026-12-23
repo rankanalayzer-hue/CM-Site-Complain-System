@@ -27,3 +27,15 @@ export function productionConfigProblems(env: Record<string, string | undefined>
   }
   return problems;
 }
+
+/** Checks made during a hosted build, so a wrong setting stops the deploy with a clear message. */
+export function hostingBuildProblems(env: Record<string, string | undefined> = process.env): string[] {
+  const problems: string[] = [];
+  if (env.APP_ENV !== "production") problems.push("APP_ENV must be \"production\".");
+  problems.push(...productionConfigProblems(env));
+  if (/\.pooler\.supabase\.com:6543\b/.test(env.DATABASE_URL ?? ""))
+    problems.push("DATABASE_URL uses Supabase's Transaction pooler (port 6543). Use the Session pooler address (port 5432).");
+  if (/\[YOUR-PASSWORD\]/i.test(env.DATABASE_URL ?? ""))
+    problems.push("DATABASE_URL still contains [YOUR-PASSWORD]. Put the database password there.");
+  return problems;
+}

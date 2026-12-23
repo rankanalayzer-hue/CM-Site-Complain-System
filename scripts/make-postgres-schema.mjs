@@ -19,6 +19,8 @@ const outFile = path.join(outDir, "schema.prisma");
 
 let pg = src.replace(/provider\s*=\s*"sqlite"/, 'provider = "postgresql"');
 if (pg === src) throw new Error('prisma/schema.prisma: expected provider = "sqlite"');
+// Engines for hosts whose build and run machines differ (Hostinger runs a RHEL-based Linux).
+pg = pg.replace(/(provider\s*=\s*"prisma-client-js")/, '$1\n  binaryTargets = ["native", "rhel-openssl-1.1.x", "rhel-openssl-3.0.x"]');
 // UTC timestamps stored as timestamptz (the app already writes UTC; this makes the column say so).
 pg = pg.replace(/^(\s+\w+\s+DateTime\??)([^\n]*)$/gm, (line, head, rest) =>
   rest.includes("@db.") ? line : `${head}${rest.replace(/\s*$/, "")} @db.Timestamptz(3)`,

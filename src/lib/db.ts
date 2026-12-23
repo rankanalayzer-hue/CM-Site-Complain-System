@@ -6,12 +6,14 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
  * SQLite allows one writer at a time. With Prisma's default connection pool,
  * concurrent interactive transactions (complaint submission) contend for the
  * write lock and time out under load. A single connection makes them queue
- * instead. PostgreSQL URLs are left untouched.
+ * instead. On PostgreSQL the pool is kept small unless the URL sets connection_limit:
+ * Prisma sizes it by CPU count, which on a shared host exceeds a hosted database's limit.
  */
 function datasourceUrl(): string | undefined {
   const url = process.env.DATABASE_URL;
-  if (!url?.startsWith("file:") || /[?&]connection_limit=/.test(url)) return url;
-  return `${url}${url.includes("?") ? "&" : "?"}connection_limit=1`;
+  if (!url || /[?&]connection_limit=/.test(url)) return url;
+  const limit = url.startsWith("file:") ? 1 : 5;
+  return `${url}${url.includes("?") ? "&" : "?"}connection_limit=${limit}`;
 }
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ datasourceUrl: datasourceUrl() });

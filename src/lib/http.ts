@@ -22,7 +22,9 @@ export function isSameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get("origin");
   if (!origin) return true; // non-browser clients
   try {
-    return new URL(origin).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host"));
+    if (new URL(origin).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host"))) return true;
+    // Behind a proxy that rewrites Host, the configured public address still counts as our own.
+    return process.env.APP_ENV === "production" && new URL(origin).origin === new URL(process.env.APP_URL ?? "").origin;
   } catch {
     return false;
   }
