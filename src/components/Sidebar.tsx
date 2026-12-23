@@ -135,7 +135,7 @@ export default function Sidebar({ items, adminItems = [], sites, user, initialUn
                       <span className="dot" />
                       <span className="fly-name">
                         {s.name}
-                        <small>{s.area}</small>
+                        {s.area && <small>{s.area}</small>}
                       </span>
                       <span className={`count${s.open > 0 ? " hot" : ""}`}>{s.open}</span>
                     </Link>

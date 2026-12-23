@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { listSites } from "@/lib/sites";
 import { requireUser } from "@/lib/session";
 import { MANAGEMENT_ROLES, MANAGEMENT_TEAM_ROLES } from "@/lib/constants";
 import { complaintCounts, listComplaints, normalizePageSize, normalizeStatus, openCountsBySite, withMeCount } from "@/lib/complaints";
@@ -23,7 +23,7 @@ export default async function ManagementDashboard({ searchParams }: { searchPara
   const pageSize = normalizePageSize(sp.pageSize);
 
   const [sites, counts, bySite, result, mineNow] = await Promise.all([
-    prisma.site.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, area: true } }),
+    listSites(),
     complaintCounts(user, siteId),
     openCountsBySite(user),
     listComplaints(user, { status, siteId, q, page: sp.page, pageSize, withMe }),
@@ -46,7 +46,7 @@ export default async function ManagementDashboard({ searchParams }: { searchPara
         <div>
           <p className="eyebrow">Dashboard</p>
           <h1>{selectedSite ? selectedSite.name : "Management dashboard"}</h1>
-          <div className="muted">{selectedSite ? selectedSite.area : "All sites you can see"} · times shown in PKT</div>
+          <div className="muted">{selectedSite ? selectedSite.area && `${selectedSite.area} · ` : "All sites you can see · "}times shown in PKT</div>
         </div>
         {selectedSite && (
           <Link className="btn secondary small" href="/dashboard">
@@ -85,6 +85,7 @@ export default async function ManagementDashboard({ searchParams }: { searchPara
             Previous complaints
           </Link>
         </div>
+        {sites.length === 0 && <p className="muted">Sites appear here once their supervisor accounts are created.</p>}
         <div className="grid sites">
           {sites.map((s) => (
             <Link
@@ -94,7 +95,7 @@ export default async function ManagementDashboard({ searchParams }: { searchPara
             >
               <span className="n">{bySite.get(s.id) ?? 0}</span>
               <span className="site-name">{s.name}</span>
-              <div className="muted small">{s.area}</div>
+              {s.area && <div className="muted small">{s.area}</div>}
             </Link>
           ))}
         </div>

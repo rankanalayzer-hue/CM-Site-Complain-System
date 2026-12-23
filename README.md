@@ -1,6 +1,6 @@
 # Site Complaint Management System
 
-An internal web app for site complaints across the nine sites. Site Supervisors submit complaints. Admin, GM and HR get an in-app notification and resolve them. Each resolution records who resolved it, when, and how long it took.
+An internal web app for site complaints across all company sites (a site is added by typing its name when creating its supervisor's account). Site Supervisors submit complaints. Admin, GM and HR get an in-app notification and resolve them. Each resolution records who resolved it, when, and how long it took.
 
 Admin, GM and HR can also get **phone notifications** (Web Push) on Android and iPhone.
 

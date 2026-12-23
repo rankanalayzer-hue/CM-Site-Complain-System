@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { requireUser, homePathFor } from "@/lib/session";
 import { APP_NAME, isManagement, isManagementTeam, ROLE_LABELS } from "@/lib/constants";
-import { prisma } from "@/lib/db";
+import { listSites } from "@/lib/sites";
 import { openCountsBySite } from "@/lib/complaints";
 import { unreadCount } from "@/lib/notifications";
 import { chatUnreadCount } from "@/lib/chat";
@@ -57,7 +57,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [unread, chatUnread, sites, bySite] = await Promise.all([
     unreadCount(user),
     chatUnreadCount(user),
-    mgmt ? prisma.site.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, area: true } }) : null,
+    mgmt ? listSites() : null,
     mgmt ? openCountsBySite(user) : null,
   ]);
 
@@ -81,7 +81,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <MenuButton />
           <div className="appbar-title">
             <b>{APP_NAME}</b>
-            <small>{user.site ? `${user.site.name} · ${user.site.area}` : "All sites · times in PKT"}</small>
+            <small>{user.site ? [user.site.name, user.site.area].filter(Boolean).join(" · ") : "All sites · times in PKT"}</small>
           </div>
           <NotificationBell initial={unread} />
           <span className="appbar-user" title={`${user.name} · ${ROLE_LABELS[user.role]}`}>

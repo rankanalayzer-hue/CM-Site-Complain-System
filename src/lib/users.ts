@@ -5,6 +5,7 @@ import { canManageSupervisorAccounts, canManageUsers } from "./access";
 import { badRequest, forbidden, notFound } from "./errors";
 import { setPasswordByAdmin, tempPasswordTtlMs, validateNewPassword } from "./passwords";
 import { removeAllDevices } from "./push/subscriptions";
+import { findOrCreateSite, readSiteName } from "./sites";
 
 const publicUser = {
   id: true,
@@ -55,8 +56,9 @@ function readOptionalName(v: unknown): string | null {
   return n;
 }
 
-async function readSite(siteId: unknown) {
-  if (typeof siteId !== "string" || !siteId) throw badRequest("Please choose the supervisor's site.");
+/** The site typed by management (siteName, added when new) or an existing one by id. */
+async function readSite({ siteId, siteName }: { siteId?: unknown; siteName?: unknown }) {
+  if (siteName !== undefined || typeof siteId !== "string" || !siteId) return findOrCreateSite(readSiteName(siteName));
   const site = await prisma.site.findUnique({ where: { id: siteId }, select: { id: true, name: true } });
   if (!site) throw badRequest("Selected site does not exist.");
   return site;
@@ -66,6 +68,8 @@ async function assertEmailFree(email: string, exceptId?: string) {
   const taken = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (taken && taken.id !== exceptId) throw badRequest("A user with this e-mail already exists.");
 }
+
+const defaultName = (designation: string | null, site: string | undefined) => `${designation} – ${site}`;
 
 const isUniqueClash = (err: unknown) => (err as { code?: string }).code === "P2002";
 
@@ -79,7 +83,7 @@ export async function listUsers(actor: SessionUser) {
 /** Management creates a Site Supervisor account: e-mail, site, password and designation (name optional). */
 export async function createUser(
   actor: SessionUser,
-  input: { name?: unknown; email?: unknown; password?: unknown; role?: unknown; siteId?: unknown; designation?: unknown },
+  input: { name?: unknown; email?: unknown; password?: unknown; role?: unknown; siteId?: unknown; siteName?: unknown; designation?: unknown },
 ) {
   assertManagement(actor);
   if (input.role !== undefined && input.role !== "" && input.role !== "SITE_SUPERVISOR")
@@ -88,9 +92,10 @@ export async function createUser(
   const password = typeof input.password === "string" ? input.password : "";
   validateNewPassword(password, { email });
   const designation = readDesignation(input.designation, { required: true })!;
-  const site = await readSite(input.siteId);
-  const name = readOptionalName(input.name) ?? `${designation} – ${site.name}`;
+  const givenName = readOptionalName(input.name);
   await assertEmailFree(email);
+  const site = await readSite(input); // last: may add a new site
+  const name = givenName ?? defaultName(designation, site.name);
   try {
     return await prisma.user.create({
       // Management knows this initial password, so the supervisor replaces it at first sign-in.
@@ -119,12 +124,12 @@ async function loadTarget(actor: SessionUser, id: string) {
 export async function updateUser(
   actor: SessionUser,
   id: string,
-  input: { isActive?: unknown; siteId?: unknown; password?: unknown; email?: unknown; name?: unknown; designation?: unknown },
+  input: { isActive?: unknown; siteId?: unknown; siteName?: unknown; password?: unknown; email?: unknown; name?: unknown; designation?: unknown },
 ) {
   assertManagement(actor);
   const target = await loadTarget(actor, id);
   const supervisor = target.role === "SITE_SUPERVISOR";
-  const touchesDetails = [input.siteId, input.email, input.name, input.designation].some((v) => v !== undefined);
+  const touchesDetails = [input.siteId, input.siteName, input.email, input.name, input.designation].some((v) => v !== undefined);
   if (!supervisor && touchesDetails)
     throw badRequest("Management accounts edit their own details on My profile.");
 
@@ -136,7 +141,6 @@ export async function updateUser(
     data.isActive = input.isActive;
     if (!input.isActive) signOut = true;
   }
-  if (input.siteId !== undefined) data.site = { connect: { id: (await readSite(input.siteId)).id } };
   if (input.designation !== undefined) data.designation = readDesignation(input.designation, { required: true });
   if (input.name !== undefined) {
     const n = readOptionalName(input.name);
@@ -151,6 +155,14 @@ export async function updateUser(
       data.email = email;
       signOut = true; // the sign-in name changed: sign in again with the new one
     }
+  }
+  if (input.siteId !== undefined || input.siteName !== undefined) {
+    const site = await readSite(input);
+    data.site = { connect: { id: site.id } };
+    // An automatic name ("Site Supervisor – Old Site") follows the new site.
+    const before = await prisma.user.findUniqueOrThrow({ where: { id }, select: { name: true, designation: true, site: { select: { name: true } } } });
+    if (input.name === undefined && before.name === defaultName(before.designation, before.site?.name))
+      data.name = defaultName((data.designation as string | undefined) ?? before.designation, site.name);
   }
   // Management-chosen password: same routine as Reset Password (temporary, forced change, sessions revoked).
   if (input.password !== undefined) {

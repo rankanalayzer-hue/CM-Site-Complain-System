@@ -251,7 +251,7 @@ describe("users and sessions", () => {
     const siteId = (await prisma.site.findFirstOrThrow({ where: { code: "ZER" } })).id;
     const base = { password: "password123", designation: "Site Supervisor", siteId };
     await expect(createUser(supZahoor, { ...base, email: "self@scms.local" })).rejects.toMatchObject({ status: 403 });
-    await expect(createUser(admin, { ...base, email: "x@scms.local", siteId: undefined })).rejects.toThrow(/site/);
+    await expect(createUser(admin, { ...base, email: "x@scms.local", siteId: undefined })).rejects.toThrow(/Site name/);
     await expect(createUser(admin, { ...base, email: "x@scms.local", designation: " " })).rejects.toThrow(/Designation/);
     await expect(createUser(admin, { ...base, email: "x@scms.local", password: "short" })).rejects.toThrow(/Password/);
     await expect(createUser(admin, { ...base, email: "not-an-email" })).rejects.toThrow(/e-mail/);

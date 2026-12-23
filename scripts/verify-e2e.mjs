@@ -89,7 +89,7 @@ async function main() {
   const anonPage = await anon.get("/dashboard");
   check("unauthenticated page -> redirect to /login", [302, 307].includes(anonPage.status) && anonPage.location?.includes("/login"));
   const sites = (await sessions.admin.get("/api/sites")).json.sites;
-  check("management sees all 9 sites", sites.length === 9);
+  check("management sees every site that has a supervisor account", sites.length === 3);
   const fortressSite = sites.find((s) => s.name === "Fortress Stadium");
   const people = (await sessions.admin.get("/api/admin/users")).json.users;
   const idOf = (email) => people.find((p) => p.email === email)?.id;
@@ -246,7 +246,10 @@ async function main() {
   check("management accounts cannot be created in the app (400)", (await sessions.admin.post("/api/admin/users", { ...acct, role: "HR" })).status === 400);
   check("password shorter than 10 chars rejected", (await sessions.gm.post("/api/admin/users", { ...acct, password: "short-1" })).status === 400);
   check("designation is required", (await sessions.gm.post("/api/admin/users", { ...acct, designation: "" })).status === 400);
-  check("site is required", (await sessions.gm.post("/api/admin/users", { ...acct, siteId: "" })).status === 400);
+  check("site is required", (await sessions.gm.post("/api/admin/users", { ...acct, siteId: undefined, siteName: " " })).status === 400);
+  check("a typed new site name creates the account", (await sessions.hr.post("/api/admin/users", { ...acct, siteId: undefined, siteName: "E2E Model Town", email: `site-${email}` })).status === 201);
+  for (const who of ["admin", "sm", "gm", "hr", "director", "qa"])
+    check(`${who} sees the new site`, (await sessions[who].get("/api/sites")).json.sites.some((s) => s.name === "E2E Model Town"));
   check("GM, HR, Senior Manager and Sir Sharjeel open the Supervisor accounts page", (await Promise.all(["gm", "hr", "sm", "director"].map((k) => sessions[k].get("/admin/users")))).every((r) => r.status === 200 && r.text.includes("Create supervisor account")));
   check("supervisor is kept out of the accounts page", [302, 307].includes((await sessions.supZ.get("/admin/users")).status));
   check("GM's account list shows supervisors only", (await sessions.gm.get("/api/admin/users")).json.users.every((u) => u.role === "SITE_SUPERVISOR"));
@@ -311,7 +314,7 @@ async function main() {
   const qaList = (await sessions.qa.get("/api/complaints?status=all&pageSize=100")).json;
   const adminList = (await sessions.admin.get("/api/complaints?status=all&pageSize=100")).json;
   check("QA sees every complaint (same total as Admin)", qaList.pagination.total === adminList.pagination.total && qaList.pagination.total > 0, `${qaList.pagination.total} vs ${adminList.pagination.total}`);
-  check("QA sees all 9 sites", (await sessions.qa.get("/api/sites")).json.sites.length === 9);
+  check("QA sees every site with an account", (await sessions.qa.get("/api/sites")).json.sites.length === 4);
   for (const p of ["/dashboard", "/history", "/reports", `/complaints/${stk.id}`, "/chat?group=MANAGEMENT"])
     check(`QA opens ${p}`, (await sessions.qa.get(p)).status === 200);
   const qaDetail = await sessions.qa.get(`/complaints/${stk.id}`);

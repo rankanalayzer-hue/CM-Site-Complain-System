@@ -16,19 +16,16 @@ type U = {
   site: { id: string; name: string } | null;
 };
 type Opt = { value: string; label: string };
-type Site = { id: string; name: string };
 
 export default function UserAdmin({
   currentUserId,
   isAdmin,
   users,
-  sites,
   roles,
 }: {
   currentUserId: string;
   isAdmin: boolean;
   users: U[];
-  sites: Site[];
   roles: Opt[];
 }) {
   const router = useRouter();
@@ -37,7 +34,7 @@ export default function UserAdmin({
   const [resetTarget, setResetTarget] = useState<U | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<U | null>(null);
   const [editTarget, setEditTarget] = useState<U | null>(null);
-  const [edit, setEdit] = useState({ name: "", designation: "", email: "", siteId: "", password: "" });
+  const [edit, setEdit] = useState({ name: "", designation: "", email: "", siteName: "", password: "" });
   const [issued, setIssued] = useState<{ name: string; email: string; password: string; expiresAt: string } | null>(null);
   const roleLabel = (r: string) => roles.find((x) => x.value === r)?.label ?? r;
   const closeReset = useCallback(() => setResetTarget(null), []);
@@ -96,7 +93,7 @@ export default function UserAdmin({
   }
 
   function openEdit(u: U) {
-    setEdit({ name: u.name, designation: u.designation ?? "", email: u.email, siteId: u.siteId ?? "", password: "" });
+    setEdit({ name: u.name, designation: u.designation ?? "", email: u.email, siteName: u.site?.name ?? "", password: "" });
     setEditTarget(u);
   }
 
@@ -107,7 +104,7 @@ export default function UserAdmin({
     if (edit.name.trim() !== t.name) body.name = edit.name;
     if (edit.designation.trim() !== (t.designation ?? "")) body.designation = edit.designation;
     if (edit.email.trim().toLowerCase() !== t.email) body.email = edit.email;
-    if (edit.siteId && edit.siteId !== t.siteId) body.siteId = edit.siteId;
+    if (edit.siteName.trim() !== (t.site?.name ?? "")) body.siteName = edit.siteName;
     if (edit.password) body.password = edit.password;
     if (Object.keys(body).length === 0) {
       setEditTarget(null);
@@ -211,15 +208,8 @@ export default function UserAdmin({
           />
         </div>
         <div className="field">
-          <label htmlFor="edit-site">Site</label>
-          <select id="edit-site" value={edit.siteId} onChange={(e) => setEdit({ ...edit, siteId: e.target.value })}>
-            {!edit.siteId && <option value="">— choose a site —</option>}
-            {sites.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          <label htmlFor="edit-site">Site name</label>
+          <input id="edit-site" maxLength={80} value={edit.siteName} onChange={(e) => setEdit({ ...edit, siteName: e.target.value })} />
         </div>
         <div className="field">
           <label htmlFor="edit-designation">Designation</label>
@@ -242,17 +232,8 @@ export default function UserAdmin({
             <input id="email" name="email" type="email" required />
           </div>
           <div>
-            <label htmlFor="siteId">Site</label>
-            <select id="siteId" name="siteId" required defaultValue="">
-              <option value="" disabled>
-                Select site
-              </option>
-              {sites.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+            <label htmlFor="siteName">Site name</label>
+            <input id="siteName" name="siteName" required minLength={2} maxLength={80} autoComplete="off" />
           </div>
           <div>
             <label htmlFor="designation">Designation</label>
@@ -274,7 +255,8 @@ export default function UserAdmin({
         </form>
         <p className="muted small" style={{ marginBottom: 0 }}>
           The supervisor signs in with this e-mail and password and is asked to choose their own password the first
-          time. Without a name, the account shows the designation and site.
+          time. Without a name, the account shows the designation and site. A new site name is added to the system and
+          shown to all management.
         </p>
       </div>
 

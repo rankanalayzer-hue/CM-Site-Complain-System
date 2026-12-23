@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { listSites } from "@/lib/sites";
 import { requireUser } from "@/lib/session";
 import { categoryLabel, MANAGEMENT_ROLES, MANAGEMENT_TEAM_ROLES, ROLE_LABELS } from "@/lib/constants";
 import { complaintsReceivedBy, personReport, reportRange } from "@/lib/reports";
@@ -24,7 +25,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: SP }
       orderBy: [{ role: "asc" }, { name: "asc" }],
       select: { id: true, name: true, role: true },
     }),
-    prisma.site.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    listSites(),
   ]);
   const person = people.find((p) => p.id === userId);
   const [rows, list] = await Promise.all([

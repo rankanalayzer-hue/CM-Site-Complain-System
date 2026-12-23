@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { listSites } from "@/lib/sites";
 import { requireUser } from "@/lib/session";
 import { MANAGEMENT_ROLES, MANAGEMENT_TEAM_ROLES } from "@/lib/constants";
 import { averageResolutionSeconds, complaintCounts, listComplaints, normalizePageSize } from "@/lib/complaints";
@@ -19,7 +20,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: SP }
   const pageSize = normalizePageSize(sp.pageSize);
 
   const [sites, counts, avg, result] = await Promise.all([
-    prisma.site.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    listSites(),
     complaintCounts(user, siteId),
     averageResolutionSeconds(user, siteId),
     listComplaints(user, { status: "RESOLVED", siteId, q, page: sp.page, pageSize }),

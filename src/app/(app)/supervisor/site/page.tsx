@@ -32,10 +32,8 @@ export default async function MySitePage() {
       <div className="site-hero card">
         <span className="site-hero-ico"><Icon name="site" /></span>
         <dl className="detail-grid">
-          <dt>Area</dt>
-          <dd>{user.site.area}</dd>
-          <dt>Address</dt>
-          <dd>{user.site.address}</dd>
+          {user.site.area && <><dt>Area</dt><dd>{user.site.area}</dd></>}
+          {user.site.address && <><dt>Address</dt><dd>{user.site.address}</dd></>}
           <dt>Active supervisors</dt>
           <dd>{supervisors}</dd>
         </dl>

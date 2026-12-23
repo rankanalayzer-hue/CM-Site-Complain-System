@@ -4,7 +4,7 @@
 
 - **App:** a Hostinger *Web App*, deployed from the GitHub `main` branch. Every push deploys again.
 - **Database:** Supabase PostgreSQL, through the **Session pooler** address (port 5432).
-- **Build:** `npm run build` notices the PostgreSQL address. It then checks the settings, applies migrations, closes Supabase's web API for the tables, seeds the nine sites and creates the accounts in `SETUP_ACCOUNTS`.
+- **Build:** `npm run build` notices the PostgreSQL address. It then checks the settings, applies migrations, closes Supabase's web API for the tables, prepares nine known sites (a site is shown once it has a supervisor account; other sites are added by typing their name) and creates the accounts in `SETUP_ACCOUNTS`.
 - **Background work:** the worker runs inside the app (`PUSH_WORKER_INLINE=true`). Hostinger stops an idle app, so a cron job calls `/api/cron` every minute.
 - **Chat files:** stored in `<domain folder>/chat-files`, outside the folders that a deploy replaces.
 

@@ -178,7 +178,7 @@ export default async function ComplaintPage({ params, searchParams }: { params: 
         <h2>Details</h2>
         <div className="cx-grid">
           {tile(open ? (c.respondedAt ? "🔧" : "🟠") : "✅", "Status", statusText, { testid: "status", tone: open ? (c.respondedAt ? "blue" : "amber") : "green" })}
-          {tile("🏢", "Site", <>{c.site.name} <span className="muted">({c.site.area})</span></>, { sub: c.site.address })}
+          {tile("🏢", "Site", <>{c.site.name} {c.site.area && <span className="muted">({c.site.area})</span>}</>, { sub: c.site.address })}
           {tile(CATEGORY_ICONS[c.category] ?? "🛠️", "Category", categoryLabel(c.category, c.supplyType))}
           {c.routed &&
             tile("🚨", "Severity", c.severity ? SEVERITY_LABELS[c.severity] : "Not chosen yet", {
